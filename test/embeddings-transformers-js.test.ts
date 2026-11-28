@@ -75,4 +75,20 @@ describe('transformersJs pipeline options', () => {
     expect(resolved.dimensions).toBe(512)
     expect(extractor).not.toHaveBeenCalled()
   })
+
+  it('throws when the model output does not match the dimensions option', async () => {
+    pipelineMock.mockResolvedValue(async (texts: string[]) => ({ data: new Float32Array(texts.length * 384) }))
+
+    const { embedder } = await transformersJs({ model: 'bge-small-en-v1.5', dimensions: 256 }).resolve()
+
+    await expect(embedder(['a', 'b'])).rejects.toThrow('returned 384 dimensions per text, expected 256')
+  })
+
+  it('splits the model output per text when dimensions match', async () => {
+    pipelineMock.mockResolvedValue(async () => ({ data: Float32Array.from([1, 2, 3, 4, 5, 6]) }))
+
+    const { embedder } = await transformersJs({ model: 'some-org/unlisted-model', dimensions: 3 }).resolve()
+
+    expect(await embedder(['a', 'b'])).toEqual([Float32Array.from([1, 2, 3]), Float32Array.from([4, 5, 6])])
+  })
 })
