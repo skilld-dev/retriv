@@ -44,8 +44,12 @@ export async function upstashRedis(config: UpstashRedisConfig): Promise<SearchPr
     throw new Error('[upstash-redis] token is required')
   }
 
-  const redis = new Redis({ url, token })
   const indexName = config.index || 'retriv'
+  if (!/^[A-Za-z0-9_-]+$/.test(indexName)) {
+    throw new Error('[upstash-redis] index may only contain letters, numbers, `_` and `-`')
+  }
+
+  const redis = new Redis({ url, token })
   const prefix = `${indexName}:`
 
   const index = await redis.search.createIndex({
