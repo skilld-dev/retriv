@@ -45,7 +45,7 @@ export async function upstashRedis(config: UpstashRedisConfig): Promise<SearchPr
   }
 
   const indexName = config.index || 'retriv'
-  if (!/^[A-Za-z0-9_-]+$/.test(indexName)) {
+  if (!/^[\w-]+$/.test(indexName)) {
     throw new Error('[upstash-redis] index may only contain letters, numbers, `_` and `-`')
   }
 
