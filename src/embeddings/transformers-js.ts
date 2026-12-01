@@ -132,6 +132,8 @@ export function transformersJs(options: TransformersEmbeddingOptions = {}): Embe
       const embedder: EmbeddingProvider = async (texts) => {
         const output = await extractor(texts, { pooling: 'mean', normalize: true })
         const data = output.data as Float32Array
+        if (data.length !== texts.length * dimensions)
+          throw new Error(`[transformers-js] ${model} returned ${data.length / texts.length} dimensions per text, expected ${dimensions}. Fix or drop the dimensions option.`)
         const results: Float32Array[] = Array.from({ length: texts.length })
         for (let i = 0; i < texts.length; i++)
           results[i] = data.slice(i * dimensions, (i + 1) * dimensions)
