@@ -1,0 +1,5 @@
+preset: strict
+
+prConformance:
+  authors:
+    - harlan-zw
